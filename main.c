@@ -15,27 +15,17 @@ int cp_strlen(char *str1)
     }
     return i;
 }
-int str_same(char *str1, char *str2)
-{
-    for (int i = 0; i < cp_strlen(str2); i++)
-    {
-        if (str1[i] != str2[i])
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 char *cp_strstr(char *str, char *substr)
 {
     int i = 0, j = 0;
-    char *occ;
+    char *occ = '\0';
     while (str[i])
     {
         if (str[i] == substr[j])
         {
             occ = &str[i];
+            int start = i;
+            j = 0;
             while (substr[j])
             {
                 if (str[i] == substr[j])
@@ -46,16 +36,23 @@ char *cp_strstr(char *str, char *substr)
                 else
                 {
                     occ = '\0';
+                    i = start + 1;
                     j = 0;
                     break;
                 }
             }
+        }if (occ)
+        {
+            return occ;
         }
-        i++;
+        
+        else{
+            i++;
+        }
     }
-    return occ;
+    return NULL;
 }
-char *cp_strcat(char *dst, char *src)
+char *cp_strcpy(char *dst, char *src)
 {
     int i = 0;
     while (src[i])
@@ -66,20 +63,57 @@ char *cp_strcat(char *dst, char *src)
     dst[i] = '\0';
     return dst;
 }
-char* cpy_wrd(char *chaine, char *mot, char *mot_change)
+char *cp_strcat(char *dst, char *src)
 {
+    cp_strcpy(dst + cp_strlen(dst), src);
+    return dst;
+}
+char *cpy_wrd(char *chaine, char *ancien, char *nouveau)
+{
+    int len_ancien = cp_strlen(ancien);
+    int len_nouveau = cp_strlen(nouveau);
+    char* pos = chaine;
+
+    while ((pos = cp_strstr(pos,ancien)) != NULL)
+    {
+        int len_avant = pos - chaine;
+        int len_apres = cp_strlen(pos + len_ancien);
+        int total = len_avant + len_apres + len_nouveau + 1;
+
+        char* result = malloc(total);
+        result[0] = '\0';
+        
+        int i = 0;
+        while (i < len_avant)
+        {
+            result[i] = chaine[i];
+            i++;
+        }
+        result[i] = '\0';
+        cp_strcat(result, nouveau);
+        cp_strcat(result, pos + len_ancien);
+
+        cp_strcpy(chaine, result);
+        free(result);
+
+        pos = chaine + len_avant + len_nouveau;
+        
+    }
+    
     return chaine;
 }
 
 int main()
 {
-    char *phrase = "Bonjour test";
-    char *chaine = malloc(sizeof(char) * cp_strlen(phrase) + 10);
-    cp_strcat(chaine,phrase);
+    char *phrase = "Bonjour test et le test";
+    char *chaine = malloc(sizeof(char) * cp_strlen(phrase) + 1);
+    cp_strcat(chaine, phrase);
     char *mot1 = "test";
     char *mot2 = "duc";
-    cpy_wrd(chaine, mot2, mot1);
-    cp_strcat(mot2,mot1);
-    printf("%s\n", mot2);
+    printf("Avant le changement : \n");
+    printf("%s", chaine);
+    cpy_wrd(chaine, mot1, mot2);
+    printf("\nApres le changement : \n");
+    printf("%s", chaine);
     return 0;
 }
